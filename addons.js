@@ -65,12 +65,14 @@
     if (video && video.parentNode) video.parentNode.insertBefore(box, video.nextSibling); else page.appendChild(box);
 
     var rating = 0, stars = document.getElementById('revStars'), sent = false;
+
     for (var i = 1; i <= 5; i++) (function (n) {
         var b = document.createElement('button');
         b.type = 'button'; b.textContent = '\u2605'; b.setAttribute('role', 'radio'); b.setAttribute('aria-label', n + ' star' + (n > 1 ? 's' : ''));
         b.onclick = function () { rating = n; paint(); };
         stars.appendChild(b);
     })(i);
+
     function paint() { Array.prototype.forEach.call(stars.children, function (b, k) { b.classList.toggle('on', k < rating); b.setAttribute('aria-checked', k + 1 === rating ? 'true' : 'false'); }); }
 
 
@@ -78,6 +80,8 @@
     text.addEventListener('input', function () { count.textContent = text.value.length + '/500'; });
 
     function say(msg, ok) { var m = document.getElementById('revMsg'); m.textContent = msg; m.className = ok ? 'ok' : 'bad'; }
+
+    // document.getElementById('revSend').onclick=function()
 
     document.getElementById('revSend').onclick = function () {
         var btn = this, name = document.getElementById('revName').value.trim(), body = text.value.trim();
@@ -663,7 +667,12 @@
             ul.insertBefore(li, anchor);
         });
     }
-    function links() { fill('ufCourses', 'academy-hub', 'academic'); fill('ufServices', 'services-hub', 'corporate'); }
+    function links() {
+        /* footer Courses / Services lists are fixed links now (data-static) - skip the auto-fill for those */
+        var c = document.getElementById('ufCourses'), s = document.getElementById('ufServices');
+        if (c && !c.hasAttribute('data-static')) fill('ufCourses', 'academy-hub', 'academic');
+        if (s && !s.hasAttribute('data-static')) fill('ufServices', 'services-hub', 'corporate');
+    }
 
     /* ---------- 2. open / closed badge ---------- */
     function hours() {
@@ -860,8 +869,6 @@
 
 /* ############ about page: section menu highlights the part you are reading ############ */
 
-
-
 (function () {
     'use strict';
     var bar = document.querySelector('#page-about .org-jump');
@@ -884,5 +891,3 @@
     }, { rootMargin: '-30% 0px -60% 0px' });
     secs.forEach(function (s) { io.observe(s); });
 })();
-
-
