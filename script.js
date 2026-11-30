@@ -1990,22 +1990,13 @@ document.addEventListener('keydown', (e) => {
 });
 
 function setActiveNav(name, view) {
-    document.querySelectorAll('nav [data-page]').forEach(el => el.classList.remove('nav-active'));
-    document.querySelectorAll('.nav-dropdown').forEach(el => el.classList.remove('nav-active'));
-
-    const moreSubPages = ['reviews', 'branches', 'blogs', 'team', 'gallery', 'about'];
-    if (moreSubPages.includes(name)) {
-        // Intentionally not marking moreDropdown / the sub-link as active —
-        // the panel should just stay open, not flip into an "active" state.
-    } else if (name === 'services' && view) {
-        // Services Studio and Learning Campus both point to the same page,
-        // so disambiguate using the view (corporate/academic) that was clicked.
-        const navLink = document.querySelector(`nav > [data-page="services"][data-view="${view}"]`);
-        if (navLink) navLink.classList.add('nav-active');
-    } else {
-        const navLink = document.querySelector(`nav > [data-page="${name}"]`);
-        if (navLink) navLink.classList.add('nav-active');
-    }
+    document.querySelectorAll('nav .nl').forEach(el => el.classList.remove('nav-active'));
+    let sel;
+    if (name === 'services') sel = 'nav .nl[data-page="services"][data-view="' + (view === 'academic' ? 'academic' : 'corporate') + '"]';
+    else if (name === 'blogdetail') sel = 'nav .nl[data-page="blogs"]';
+    else sel = 'nav .nl[data-page="' + name + '"]';
+    const navLink = document.querySelector(sel);
+    if (navLink) navLink.classList.add('nav-active');
 }
 
 function animatePageText(pageEl) {
@@ -2022,11 +2013,14 @@ function animatePageText(pageEl) {
 }
 
 function toggleMoreDropdown(e) {
-    e.stopPropagation();
-    document.getElementById('moreDropdown').classList.toggle('open');
+    if (e) e.stopPropagation();
+    const d = document.getElementById('moreDropdown');
+    if (d) d.classList.toggle('open');
 }
 function closeMoreDropdown() {
-    document.getElementById('moreDropdown').classList.remove('open');
+    const d = document.getElementById('moreDropdown');
+    if (d) d.classList.remove('open');
+    if (typeof closeNavMenus === 'function') closeNavMenus();
 }
 document.addEventListener('click', (e) => {
     const dropdown = document.getElementById('moreDropdown');
@@ -2463,7 +2457,7 @@ async function studentLoginSubmit() {
     const fail = msg => { errorEl.textContent = msg; errorEl.classList.add('show'); };
     errorEl.classList.remove('show');
 
-    if (!idVal || !pwVal) { fail('Please enter your full name and your PIN.'); return; }
+    if (!idVal || !pwVal) { fail('Please enter your full name and phone number.'); return; }
     if (!sheetBackendReady) { fail('Login is not available right now. Please contact the centre.'); return; }
 
     // instant feedback: Apps Script can take a few seconds to answer
@@ -2481,7 +2475,7 @@ async function studentLoginSubmit() {
     loadingHint.style.display = 'none';
     if (btn) { btn.disabled = false; btn.textContent = 'Login'; }
 
-    if (!match) { fail(errMsg || 'Incorrect Name or PIN. Please try again.'); return; }
+    if (!match) { fail(errMsg || 'Incorrect Name/Phone Number. Please try again.'); return; }
     localStorage.setItem('umaLoggedInStudent', JSON.stringify(match));
     localStorage.setItem('umaLoggedInStudentAt', String(Date.now()));
     renderStudentDashboard(match);
@@ -2615,7 +2609,7 @@ async function submitAdmission() {
     const course = document.getElementById('admCourse').value;
     // Password isn't collected separately anymore — the student's phone
     // number doubles as their login password (see the note under the form).
-    const password = ''; // the backend now creates a random PIN; the phone number is no longer the password
+    const password = mobile;
     const feeEl = document.getElementById('admFee');
     const fee = feeEl ? (parseFloat(feeEl.value) || 0) : 0;
     const durationEl = document.getElementById('admDuration');
@@ -2654,7 +2648,7 @@ async function submitAdmission() {
         const finalId = result.uniqueId || uniqueId;
         const admSuccessEl = document.getElementById('admSuccess');
         if (admSuccessEl) {
-            admSuccessEl.innerHTML = `✅ Admission received! Student Reference ID: <strong>${finalId}</strong>${result.rollNo ? ` · Roll No: <strong>${result.rollNo}</strong>` : ''}${result.certNo ? ` · Certificate No: <strong>${result.certNo}</strong>` : ''}${result.pin ? `<br>🔑 Student Login PIN: <strong>${escHtml(result.pin)}</strong> — note it down and give it to the student now. It is shown only once.` : ''} — save it for any queries.`;
+            admSuccessEl.innerHTML = `✅ Admission received! Student Reference ID: <strong>${finalId}</strong>${result.rollNo ? ` · Roll No: <strong>${result.rollNo}</strong>` : ''}${result.certNo ? ` · Certificate No: <strong>${result.certNo}</strong>` : ''} — save it for any queries.`;
             admSuccessEl.style.display = 'block';
         }
         // The form used to get hidden here and replaced with just the
@@ -4922,3 +4916,78 @@ function fillCertificateDetails(r) {
         panel.style.display = ''; btn.classList.add('active'); reload();
     };
 })();
+
+
+/* ==================== HEADER MENU + FOOTER LINKS ====================
+   Courses / Services / Blog / Enquire Now ... are real links (href="/courses/" etc.) so Google can follow them.
+   For visitors, a normal click is caught here and opens the matching section of this page instantly.
+   Ctrl/Cmd-click, middle-click and "open in new tab" still use the real address. */
+function closeNavMenus() {
+    document.querySelectorAll('.nav-item.open').forEach(function (n) {
+        n.classList.remove('open');
+        const c = n.querySelector('.nl-caret'); if (c) c.setAttribute('aria-expanded', 'false');
+    });
+    const nv = document.querySelector('header nav');
+    if (nv) nv.classList.remove('nav-open');
+    const bg = document.getElementById('navBurger');
+    if (bg) { bg.setAttribute('aria-expanded', 'false'); bg.setAttribute('aria-label', 'Open menu'); }
+}
+function toggleNavDrawer(e) {
+    if (e) e.stopPropagation();
+    const nv = document.querySelector('header nav'), bg = document.getElementById('navBurger');
+    if (!nv) return;
+    const open = !nv.classList.contains('nav-open');
+    nv.classList.toggle('nav-open', open);
+    if (bg) { bg.setAttribute('aria-expanded', String(open)); bg.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); }
+}
+function umaScrollToCategory(id) {
+    if (!id) return;
+    setTimeout(function () {
+        const el = document.getElementById(id);
+        if (el) { try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { el.scrollIntoView(); } }
+    }, 450);
+}
+function umaRoute(go, cat) {
+    switch (go) {
+        case 'home':     showAllViews(); break;
+        case 'courses':  goServices('academic');  umaScrollToCategory(cat); break;
+        case 'services': goServices('corporate'); umaScrollToCategory(cat); break;
+        case 'whyus':    showPage('whyus'); break;
+        case 'blogs':    showPage('blogs'); break;
+        case 'contact':  showPage('contact'); break;
+        case 'about':    showPage('about'); break;
+        case 'team':     showPage('team'); break;
+        case 'branches': showPage('branches'); break;
+        case 'reviews':  showPage('reviews'); break;
+        case 'gallery':  showPage('gallery'); break;
+        case 'faq':      goToContactFAQ(); break;
+        case 'login':    openStudentLogin(); break;   // change href="/student-login/" in the footer to your real portal address if needed
+        default: return false;
+    }
+    return true;
+}
+document.addEventListener('click', function (e) {
+    // 1) small arrow beside Courses / Services: open or close its dropdown
+    const caret = e.target.closest && e.target.closest('.nl-caret');
+    if (caret) {
+        e.preventDefault(); e.stopPropagation();
+        const item = caret.closest('.nav-item');
+        const willOpen = !item.classList.contains('open');
+        document.querySelectorAll('.nav-item.open').forEach(function (n) { if (n !== item) n.classList.remove('open'); });
+        item.classList.toggle('open', willOpen);
+        caret.setAttribute('aria-expanded', String(willOpen));
+        return;
+    }
+    // 2) any real link marked data-go: open it inside the page
+    const a = e.target.closest && e.target.closest('a[data-go]');
+    if (a && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0)) {
+        if (umaRoute(a.getAttribute('data-go'), a.getAttribute('data-cat'))) {
+            e.preventDefault();
+            closeNavMenus();
+            return;
+        }
+    }
+    // 3) click anywhere else closes open menus
+    if (!(e.target.closest && (e.target.closest('.nav-links') || e.target.closest('.nav-burger')))) closeNavMenus();
+});
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeNavMenus(); });
