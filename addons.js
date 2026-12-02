@@ -725,146 +725,33 @@
 })();
 
 ;
-/* ############ night hero ############ */
-/* NIGHT HERO - the sky behind the two home-page heroes.
-   - Twinkling stars that drift slowly and shift slightly with the mouse (depth); they fade toward the horizon.
-   - An occasional shooting star, and a satellite that crosses the sky about once every half minute.
-   - A soft flickering "torch" follows the mouse: stars near it glow and join into constellations.
-   - Pauses when the hero is off screen or the tab is hidden; fewer stars on phones; a calm still sky for reduced motion. */
+/* ############ marquees: only animate while visible ############ */
+/* Four endless scrolling strips (2 technology rows + 2 offer banners) used to animate even when scrolled far
+   away, on another "page" of the site, or in a background tab. Now each strip gets .is-paused (see style.css)
+   whenever it is off-screen or the tab is hidden, and resumes where it left off. */
 (function () {
     'use strict';
-    var host = document.getElementById('heroSplit'), cv = document.getElementById('nightSky'), torch = document.getElementById('nightTorch');
-    if (!host || !cv || !cv.getContext) return;
-    var ctx = cv.getContext('2d');
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var W = 0, H = 0, dpr = 1, stars = [], shooters = [], sat = null, running = false, onScreen = true, last = 0, px = 0, py = 0;
-    var mouse = { x: -9999, y: -9999, on: false }, client = { x: 0, y: 0, touch: false }, pend = false, tHide = 0;
-    var R = 230;                                   // torch reach in px
-    var WHITE = '255,255,255', COOL = '205,220,255', MINT = '200,255,238';
-
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function makeStar(x, y) {
-        var big = Math.random() > .86, c = Math.random() < .78 ? WHITE : (x < W / 2 ? MINT : COOL);   // left = Learning (mint tint), right = Services (cool blue)
-        return { x: x, y: y, r: big ? rnd(1, 2.7) : rnd(.25, 1.15), depth: rnd(.3, 1), a: rnd(0, 6.283), sp: rnd(.004, .032), b: rnd(.35, .9), col: 'rgb(' + c + ')' };
+    var tracks = Array.prototype.slice.call(document.querySelectorAll('.marquee-track, .batch-marquee-track'));
+    if (!tracks.length || !('IntersectionObserver' in window)) return;
+    var inView = new Array(tracks.length), i;
+    for (i = 0; i < tracks.length; i++) inView[i] = false;
+    function apply() {
+        for (var k = 0; k < tracks.length; k++) tracks[k].classList.toggle('is-paused', document.hidden || !inView[k]);
     }
-    function build() {
-        stars = [];
-        var n = Math.min(W < 700 ? 260 : 520, Math.floor(W * H / 2600));
-        for (var i = 0; i < n; i++) stars.push(makeStar(Math.random() * W, Math.random() * H));
-    }
-    function size() {
-        var w = host.clientWidth, h = host.clientHeight;
-        if (!w || !h) return false;
-        var nd = Math.min(window.devicePixelRatio || 1, w < 700 ? 1.5 : 2);
-        if (w === W && h === H && nd === dpr) return true;
-        var ow = W, oh = H, want = Math.min(w < 700 ? 260 : 520, Math.floor(w * h / 2600));
-        W = w; H = h; dpr = nd;
-        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        if (!ow || Math.abs(want - stars.length) / Math.max(1, want) > .35) build();
-        else stars.forEach(function (s) { s.x *= W / ow; s.y *= H / oh; });      // phone address bar showing/hiding: keep the same sky
-        if (reduce) render(1, true);
-        return true;
-    }
-
-
-    function render(dt, still) {
-        ctx.clearRect(0, 0, W, H);
-        var i, j, s, al, r, x, y, dx, dy, d2, k, hy, near = [];
-        if (!still) {                                   // parallax: the sky leans away from the pointer
-            var tx = mouse.on ? (W / 2 - mouse.x) / W * 16 : 0, ty = mouse.on ? (H / 2 - mouse.y) / H * 12 : 0;
-            px += (tx - px) * .06 * dt; py += (ty - py) * .06 * dt;
-        }
-        for (i = 0; i < stars.length; i++) {
-            s = stars[i];
-            if (!still) {
-                s.a += s.sp * dt; s.x += .03 * s.depth * dt; s.y -= .012 * s.depth * dt;
-                if (s.x > W + 3) s.x = -3;
-                if (s.y < -3) s.y = H + 3;
-            }
-            x = s.x + px * s.depth; y = s.y + py * s.depth;
-            hy = y / H;
-            al = still ? s.b * .75 : s.b * (.45 + Math.sin(s.a) * .55); r = s.r;
-            if (hy > .68) al *= Math.max(0, 1 - (hy - .68) / .28);          // fade toward the horizon
-            if (mouse.on) {
-                dx = x - mouse.x; dy = y - mouse.y; d2 = dx * dx + dy * dy;
-                if (d2 < R * R) {
-                    k = 1 - Math.sqrt(d2) / R; al = Math.min(1, al * (1 + k * 1.8) + k * .2); r *= 1 + k * .55;
-                    if (k > .15 && near.length < 135) near.push(x, y, k);
-                }
-            }
-            if (al < .015) continue;
-            ctx.fillStyle = s.col; ctx.globalAlpha = al;
-            ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill();
-            if (r > 1.35) { ctx.globalAlpha = al * .06; ctx.beginPath(); ctx.arc(x, y, r * 2.8, 0, 6.2832); ctx.fill(); }
-        }
-        if (near.length) {                              // constellations near the torch
-            ctx.strokeStyle = 'rgb(190,215,255)'; ctx.lineWidth = .8;
-            for (i = 0; i < near.length; i += 3) for (j = i + 3; j < near.length; j += 3) {
-                dx = near[i] - near[j]; dy = near[i + 1] - near[j + 1]; d2 = dx * dx + dy * dy;
-                if (d2 < 9025) {
-                    ctx.globalAlpha = .55 * Math.min(near[i + 2], near[j + 2]) * (1 - Math.sqrt(d2) / 95);
-                    ctx.beginPath(); ctx.moveTo(near[i], near[i + 1]); ctx.lineTo(near[j], near[j + 1]); ctx.stroke();
-                }
-            }
-        }
-        ctx.globalAlpha = 1;
-        if (still) return;
-
-        if (shooters.length < 3 && Math.random() < .003 * dt) shooters.push({ x: rnd(0, W), y: rnd(0, H * .45), vx: rnd(4, 10), vy: rnd(1, 4), life: 1 });   // an occasional shooting star
-        for (i = shooters.length - 1; i >= 0; i--) {
-            s = shooters[i]; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= .014 * dt;
-            if (s.life <= 0) { shooters.splice(i, 1); continue; }
-            var g = ctx.createLinearGradient(s.x, s.y, s.x - s.vx * 14, s.y - s.vy * 14);
-            g.addColorStop(0, 'rgba(255,255,255,' + s.life.toFixed(3) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)');
-            ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(s.x - s.vx * 14, s.y - s.vy * 14); ctx.stroke();
-        }
-        if (!sat && Math.random() < .0007 * dt) { var dir = Math.random() < .5 ? 1 : -1; sat = { x: dir > 0 ? -10 : W + 10, y: rnd(H * .12, H * .4), vx: .55 * dir, vy: rnd(-.05, .12), a: 0 }; }
-        if (sat) {                                      // a satellite drifting across the sky
-            sat.x += sat.vx * dt; sat.y += sat.vy * dt; sat.a += .05 * dt;
-            if (sat.x < -20 || sat.x > W + 20) sat = null;
-            else {
-                ctx.globalAlpha = .25; ctx.strokeStyle = 'rgb(255,248,225)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(sat.x, sat.y); ctx.lineTo(sat.x - sat.vx * 22, sat.y - sat.vy * 22); ctx.stroke();
-                ctx.globalAlpha = .6 + .4 * Math.sin(sat.a); ctx.fillStyle = 'rgb(255,248,225)'; ctx.beginPath(); ctx.arc(sat.x, sat.y, 1.7, 0, 6.2832); ctx.fill(); ctx.globalAlpha = 1;
-            }
-        }
-    }
-    function frame(now) {
-        if (!running) return;
-        var dt = last ? Math.min(3, (now - last) / 16.667) : 1; last = now;
-        render(dt, false);
-        requestAnimationFrame(frame);
-    }
-    function go() {
-        var want = !document.hidden && onScreen && !reduce && W > 0;
-        if (want && !running) { running = true; last = 0; requestAnimationFrame(frame); } else if (!want) running = false;
-    }
-
-    /* ---------- torch ---------- */
-    function place() {
-        pend = false;
-        var r = host.getBoundingClientRect(), x = client.x - r.left, y = client.y - r.top;
-        if (x < 0 || y < 0 || x > r.width || y > r.height) { off(); return; }
-        mouse.x = x; mouse.y = y; mouse.on = true;
-        torch.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)'; torch.classList.add('on');
-    }
-    function off() { mouse.on = false; mouse.x = mouse.y = -9999; torch.classList.remove('on'); }
-    function queue() { if (!pend) { pend = true; requestAnimationFrame(place); } }
-    if (!reduce) {
-        host.addEventListener('pointermove', function (e) { client.x = e.clientX; client.y = e.clientY; client.touch = e.pointerType === 'touch'; queue(); }, { passive: true });
-        host.addEventListener('pointerdown', function (e) {
-            client.x = e.clientX; client.y = e.clientY; queue();
-            if (e.pointerType === 'touch') { clearTimeout(tHide); tHide = setTimeout(off, 1400); }   // phones: a tap lights the sky briefly
-        }, { passive: true });
-        host.addEventListener('pointerleave', function () { off(); });
-        window.addEventListener('scroll', function () { if (mouse.on && !client.touch) queue(); }, { passive: true });
-    }
-
-    function relayout() { if (size()) go(); }
-    relayout();
-    if (window.ResizeObserver) new ResizeObserver(relayout).observe(host);
-    window.addEventListener('resize', relayout);
-    document.addEventListener('visibilitychange', go);
-    if (window.IntersectionObserver) new IntersectionObserver(function (e) { onScreen = e[0].isIntersecting; go(); }).observe(host);
+    var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            var idx = tracks.indexOf(e.target.__track);
+            if (idx > -1) inView[idx] = e.isIntersecting;
+        });
+        apply();
+    }, { rootMargin: '60px 0px' });
+    tracks.forEach(function (tr) {
+        var box = tr.parentElement;            // the clipped strip (the track itself is wider than the screen)
+        box.__track = tr;
+        io.observe(box);
+    });
+    document.addEventListener('visibilitychange', apply);
+    apply();                                   // start paused; the observer un-pauses what is visible
 })();
 
 /* ############ about page: section menu highlights the part you are reading ############ */
@@ -890,4 +777,14 @@
         en.forEach(function (e) { if (e.isIntersecting) mark(e.target.id); });
     }, { rootMargin: '-30% 0px -60% 0px' });
     secs.forEach(function (s) { io.observe(s); });
+})();
+/* ############ night hero: freeze the starlight when it cannot be seen ############ */
+(function () {
+    'use strict';
+    var night = document.querySelector('.night'), host = document.getElementById('heroSplit');
+    if (!night || !host || !('IntersectionObserver' in window)) return;
+    var seen = true;
+    function apply() { night.classList.toggle('night-off', document.hidden || !seen); }
+    new IntersectionObserver(function (e) { seen = e[0].isIntersecting; apply(); }).observe(host);
+    document.addEventListener('visibilitychange', apply);
 })();
