@@ -26,10 +26,9 @@
     <meta name="twitter:description" content="Practical courses, career skills, and business automation solutions from UMA, Jaipur." id="twitterDescription">
     <link rel="preconnect" href="https://script.google.com">
     <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css?v=20261105">
+    <!-- Fonts are self-hosted (see top of style.css). Nothing is preloaded on purpose: the page body uses the system font stack,
+         so Inter / Playfair Display download only when a component that uses them is actually shown. -->
+    <link rel="stylesheet" href="style.css?v=20261204">
     <script type="application/ld+json" id="orgSchema">
     
 
@@ -50,7 +49,6 @@
         "postalCode": "303905",
         "addressCountry": "IN"
       },
-      "telephone": "+918340434138",
       "sameAs": [
         "https://www.instagram.com/umalearningandservices",
         "https://www.facebook.com/umalearningandservices",
@@ -63,7 +61,9 @@
 </head>
 <body>
 
-<noscript><div style="padding:16px;text-align:center;font-family:sans-serif"><h1>UMA Learning &amp; Services, Jaipur</h1><p>Professional courses (Advanced Excel, Tally, ADCA, Python, Web Development, Digital Marketing) and business automation, CRM, ERP &amp; website services. Call +91 83404 34138. Please enable JavaScript to view the full site.</p></div></noscript>
+    
+    
+<noscript><div style="padding:16px;text-align:center;font-family:sans-serif"><h1>UMA Learning &amp; Services, Jaipur</h1><p>Professional courses (Advanced Excel, Tally, ADCA, Python, Web Development, Digital Marketing) and business automation, CRM, ERP &amp; website services. Please enable JavaScript to view the full site.</p></div></noscript>
 
 
     <header>
@@ -152,7 +152,7 @@
 
     <div class="page" id="page-home">
     <div class="split-container" id="heroSplit">
-        <div class="night" aria-hidden="true"><div class="night-aurora"><i></i><i></i></div><canvas id="nightSky"></canvas><div class="night-torch" id="nightTorch"><i></i><i></i><i></i></div></div>
+        <div class="night" aria-hidden="true"><i></i></div>
         <section class="screen right-hero" id="rightHeroSection">
             <div class="hero-overlay"></div>
             <!-- <div class="hero-dots" id="rightHeroDots"></div> -->
@@ -376,7 +376,7 @@
                 <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             </div>
             <div class="counter-value"><span class="counter-num" data-target="100">100</span><span class="counter-suffix">%</span></div>
-            <span class="counter-label">Student Satisfaction</span>
+            <span class="counter-label">Learner Satisfaction</span>
         </div>
     </section>
 
@@ -2345,7 +2345,7 @@
                 <div class="enq-info">
                     <span class="enq-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg></span>
                     <h4>Call or WhatsApp</h4>
-                    <a href="https://wa.me/918340434138" target="_blank" rel="noopener">+91 83404 34138</a>
+                    <a href="https://wa.me/" data-wa target="_blank" rel="noopener">Chat on WhatsApp</a>
                 </div>
 
                 <div class="enq-info">
@@ -2363,7 +2363,7 @@
                 <div class="enq-info">
                     <h4>Socials</h4>
                     <div class="enq-social">
-                        <a href="https://wa.me/918340434138" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><img src="images/whatsapp.png" alt="" loading="lazy" decoding="async"></a>
+                        <a href="https://wa.me/" data-wa target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp"><img src="images/whatsapp.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://www.instagram.com/umalearningandservices" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram"><img src="images/instagram.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://www.facebook.com/umalearningandservices" target="_blank" rel="noopener" title="Facebook" aria-label="Facebook"><img src="images/facebook.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://www.linkedin.com/company/uma-learning-services" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><img src="images/linkedin.png" alt="" loading="lazy" decoding="async"></a>
@@ -2769,7 +2769,7 @@
                 <span class="branch-tag">Head Office</span>
                 <h4>UMA Learning & Services — Jaipur (Main)</h4>
                 <p>Vatika Road, Jaipur, Rajasthan – 303905</p>
-                <p>8340434138</p>
+                <p><a href="https://wa.me/" data-wa target="_blank" rel="noopener">Chat on WhatsApp</a></p>
                 <p>Mon – Sat: 6:00 AM – 8:00 PM</p>
                 <a class="u10" role="button" tabindex="0" onclick="showPage('contact')">Get Directions / Contact →</a>
             </div>
@@ -3079,7 +3079,7 @@
                 </div>
                 <div class="org-cta-actions">
                     <a class="org-btn" role="button" tabindex="0" onclick="showPage('contact')">Contact Us</a>
-                    <a class="org-btn org-btn-ghost" href="https://wa.me/918340434138?text=Hi%2C%20I%20have%20a%20question%20about%20admissions." target="_blank" rel="noopener">Chat on WhatsApp</a>
+                    <a class="org-btn org-btn-ghost" href="https://wa.me/" data-wa data-wa-text="Hi, I have a question about admissions." target="_blank" rel="noopener">Chat on WhatsApp</a>
                 </div>
             </div>
         </div>
@@ -3221,7 +3221,7 @@
                     <p class="uf-name">UMA Learning &amp; Services</p>
                     <p class="uf-tag">Training, technology, solutions, success. Practical courses and business automation from Vatika Road, Jaipur.</p>
                     <div class="uf-social">
-                        <a href="https://wa.me/918340434138" target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><img src="images/whatsapp.png" alt="" loading="lazy" decoding="async"></a>
+                        <a href="https://wa.me/" data-wa target="_blank" rel="noopener" aria-label="WhatsApp" title="WhatsApp"><img src="images/whatsapp.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://t.me/umalearningservices" target="_blank" rel="noopener" aria-label="Telegram" title="Telegram"><img src="images/telegram.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://x.com/uma_learning" target="_blank" rel="noopener" aria-label="X (Twitter)" title="X (Twitter)"><img src="images/twitter.png" alt="" loading="lazy" decoding="async"></a>
                         <a href="https://www.linkedin.com/company/uma-learning-services" target="_blank" rel="noopener" aria-label="LinkedIn" title="LinkedIn"><img src="images/linkedin.png" alt="" loading="lazy" decoding="async"></a>
@@ -3277,7 +3277,7 @@
                     <ul class="uf-contact">
                         <li>
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
-                            <a href="https://wa.me/918340434138" target="_blank" rel="noopener">WhatsApp 83404 34138</a>
+                            <a href="https://wa.me/" data-wa target="_blank" rel="noopener">Chat on WhatsApp</a>
                         </li>
                         <li>
                             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7 10-7"/></svg>
@@ -3329,7 +3329,7 @@
 
 
     <!-- ================= WHATSAPP BUTTON (bottom-left, all pages) ================= -->
-    <a class="wa-float" href="https://wa.me/918340434138?text=Hi%2C%20I%20would%20like%20to%20know%20more%20about%20your%20courses%20and%20services." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp">
+    <a class="wa-float" href="https://wa.me/" data-wa data-wa-text="Hi, I would like to know more about your courses and services." target="_blank" rel="noopener" aria-label="Chat with us on WhatsApp" title="Chat on WhatsApp">
         <img src="images/whatsapp.png" alt="" width="44" height="44" decoding="async">
     </a>
 
@@ -3754,7 +3754,7 @@
                         <div class="inv2-org">
                             <div class="inv2-brand">UMA <span>Learning &amp; Services</span></div>
                             <p>Vatika Road, Jaipur, Rajasthan &ndash; 303905</p>
-                            <p>+91 83404 34138 &nbsp;|&nbsp; umalearningservices.com</p>
+                            <p>umalearningservices.com</p>
                         </div>
                         <div class="inv2-title">
                             <h3 id="invPdfTitle">TAX INVOICE</h3>
@@ -3841,9 +3841,9 @@
     </div>
 
     <script src="qrcode.js" defer></script>
-    <script src="script.js?v=20261101" defer></script>
+    <script src="script.js?v=20261201" defer></script>
     <script src="blogs.js?v=20261104" defer></script>
-    <script src="addons.js?v=20261104" defer></script>
+    <script src="addons.js?v=20261204" defer></script>
     <script src="uma-bot.js?v=20261101" defer></script>
 
 <div id="scroll-progress-container">
