@@ -1,7 +1,28 @@
 /* Shown whenever a course / service photo is missing or can't be loaded.
    Put the file in the /images folder with exactly this name. */
 const COMING_SOON_IMG = 'images/photo_coming_soon_2048.webp';
-const WHATSAPP_NUMBER = '918340434138'; // Public Desk — update anytime
+
+/* Optimised images: tools/optimize-images.mjs writes img-manifest.js (window.UMA_IMG) listing the WebP sizes it made
+   for every JPEG/PNG. Images that JavaScript creates (course detail gallery, content-manager cards) call this so they
+   get a responsive WebP srcset too. If the manifest is missing or has no entry, nothing changes - the original src loads. */
+function umaOptimise(img, sizes) {
+    const m = window.UMA_IMG && window.UMA_IMG[img.getAttribute('src')];
+    if (!m || !m.w || !m.w.length) return;
+    img.srcset = m.w.map(w => m.s + '-' + w + '.webp ' + w + 'w').join(', ');
+    if (sizes && m.w.length > 1) img.sizes = sizes;
+}
+// Public Desk number - kept in pieces on purpose so it is not sitting in the page source as plain text. Update anytime.
+const WHATSAPP_NUMBER = ['91', '83404', '34138'].join('');
+// Every <a data-wa> in the HTML gets its WhatsApp link filled in here (optional data-wa-text = pre-filled message).
+(function wireWhatsAppLinks() {
+    function wire() {
+        document.querySelectorAll('a[data-wa]').forEach(function (a) {
+            var t = a.getAttribute('data-wa-text');
+            a.href = 'https://wa.me/' + WHATSAPP_NUMBER + (t ? '?text=' + encodeURIComponent(t) : '');
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire); else wire();
+})();
 /* ============================================================================
    UNIQUE REFERENCE IDs — shared across every backend record type
    ----------------------------------------------------------------------------
@@ -1084,6 +1105,7 @@ function renderCourseCurriculum(courseKey) {
             imageList.forEach((src, i) => {
                 const img = document.createElement('img');
                 img.src = src;
+                umaOptimise(img, '(max-width: 900px) 100vw, 640px');
                 img.alt = title;
                 if (i === 0) img.classList.add('active');
                 carouselEl.insertBefore(img, dotsEl);
@@ -2963,7 +2985,7 @@ function receiptCardHtml(r) {
         <div style="text-align:center; border-bottom:2px solid #0073e6; padding-bottom:10px; margin-bottom:12px;">
             <img src="${receiptLogoUrl()}" alt="UMA Learning &amp; Services" onerror="this.style.display='none'" style="display:block; margin:0 auto 6px; max-height:64px; max-width:200px; width:auto; height:auto;">
             <div style="font-size:1.25rem; font-weight:800; color:#0c2340;">UMA Learning &amp; Services</div>
-            <div style="font-size:0.78rem; color:#627d98;">Jaipur &middot; +91 83404 34138 &middot; umalearningservices.com</div>
+            <div style="font-size:0.78rem; color:#627d98;">Jaipur &middot; umalearningservices.com</div>
             <div style="display:inline-block; margin-top:8px; background:#0c2340; color:#fff; padding:3px 16px; border-radius:999px; font-size:0.8rem; font-weight:700; letter-spacing:.06em;">FEE RECEIPT</div>
         </div>
         <table style="width:100%; border-collapse:collapse; font-size:0.9rem;">
@@ -2985,7 +3007,7 @@ function receiptText(r) {
     return '*Fee Receipt - UMA Learning & Services*\n' +
         'Receipt No: ' + r.no + '\nDate: ' + r.date + '\nStudent: ' + r.name + (r.uid ? ' (' + r.uid + ')' : '') + '\nCourse: ' + r.course + '\n' +
         'Amount received: ' + r.amountText + (r.mode ? ' (' + r.mode + ')' : '') + '\n' + r.words + '\n' +
-        'Total paid: ' + r.paidText + (r.balanceText ? '\nBalance due: ' + r.balanceText : '') + '\n\nThank you! \u2013 UMA Learning & Services, +91 83404 34138';
+        'Total paid: ' + r.paidText + (r.balanceText ? '\nBalance due: ' + r.balanceText : '') + '\n\nThank you! \u2013 UMA Learning & Services';
 }
 
 function closeReceipt() {
@@ -4095,6 +4117,12 @@ function getEnquiryPhone() {
     function swap(img) {
         if (!img || img.tagName !== 'IMG' || !img.matches(SEL)) return;
         if (img.dataset.csLevel === '2') return;                       // already on the last-resort placeholder
+        if (img.getAttribute('srcset') && img.dataset.csTried !== '1') {   // optimised WebP missing? retry the original JPEG/PNG first
+            img.dataset.csTried = '1';
+            img.removeAttribute('srcset');
+            img.src = img.getAttribute('src');
+            return;
+        }
         // 2nd photo of a card's hover-flip: just hide it, so the card never flashes "coming soon"
         const car = img.closest('.card-image-carousel');
         if (car && img !== car.querySelector('img')) { img.style.display = 'none'; return; }
@@ -4260,7 +4288,7 @@ async function openCertVerify(certNo) {
                 </dl>
               </div>`;
         } else if (r && r.success) {
-            body.innerHTML = '<div class="verify-result verify-bad"><div class="verify-icon">✕</div><h3>Certificate Not Found</h3><p>No completed course matches certificate number <strong>' + verifyEsc(certNo) + '</strong>. Please check the number or contact UMA Learning &amp; Services at +91 83404 34138.</p></div>';
+            body.innerHTML = '<div class="verify-result verify-bad"><div class="verify-icon">✕</div><h3>Certificate Not Found</h3><p>No completed course matches certificate number <strong>' + verifyEsc(certNo) + '</strong>. Please check the number or contact UMA Learning &amp; Services.</p></div>';
         } else {
             body.innerHTML = '<div class="verify-result verify-bad"><div class="verify-icon">!</div><h3>Could not verify</h3><p>' + verifyEsc((r && r.error) || 'Verification is not available right now. Please try again later.') + '</p></div>';
         }
@@ -4696,7 +4724,7 @@ function fillCertificateDetails(r) {
             n.setAttribute('onclick', 'openBlogDetail(this)');
             n.setAttribute('role', 'button'); n.tabIndex = 0;
             n.dataset.date = it.date; n.dataset.author = it.author || 'UMA Team';
-            if (src) { var c = el('img', 'blog-card-cover'); c.src = src; c.alt = it.title; c.loading = 'lazy'; n.appendChild(c); }
+            if (src) { var c = el('img', 'blog-card-cover'); c.src = src; umaOptimise(c, '(max-width: 700px) 100vw, 400px'); c.alt = it.title; c.loading = 'lazy'; n.appendChild(c); }
             n.appendChild(el('span', 'blog-cat', it.category || 'Update'));
             n.appendChild(el('h4', null, it.title));
             n.appendChild(el('p', null, (paras[0] || '').slice(0, 170)));
@@ -4721,7 +4749,7 @@ function fillCertificateDetails(r) {
             n.setAttribute('data-images', pic);
             n.setAttribute('data-full', String(it.body).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'));
             var car = el('div', 'card-image-carousel');
-            ['ci-1', 'ci-2'].forEach(function (c) { var im = el('img', 'card-image ' + c); im.src = pic; im.alt = it.title; im.loading = 'lazy'; car.appendChild(im); });
+            ['ci-1', 'ci-2'].forEach(function (c) { var im = el('img', 'card-image ' + c); im.src = pic; umaOptimise(im, '(max-width: 600px) 100vw, 400px'); im.alt = it.title; im.loading = 'lazy'; car.appendChild(im); });
             n.appendChild(car);
             var tx = el('div', 'card-text');
             tx.appendChild(el('span', 'card-title', it.title)); tx.appendChild(el('span', 'card-details', it.author || ''));
@@ -4732,7 +4760,7 @@ function fillCertificateDetails(r) {
             n = el('figure', 'gallery-item');
             n.dataset.category = it.category || 'celebration';
             n.setAttribute('onclick', 'openGalleryLightbox(this)');
-            var g = el('img', 'gallery-photo'); g.src = src; g.alt = it.title; g.loading = 'lazy';
+            var g = el('img', 'gallery-photo'); g.src = src; umaOptimise(g, '(max-width: 700px) 100vw, 480px'); g.alt = it.title; g.loading = 'lazy';
             n.appendChild(g); n.appendChild(el('figcaption', null, it.title));
             return [n, '#galleryGrid'];
         }
