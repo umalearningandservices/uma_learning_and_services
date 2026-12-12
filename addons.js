@@ -788,3 +788,126 @@
     new IntersectionObserver(function (e) { seen = e[0].isIntersecting; apply(); }).observe(host);
     document.addEventListener('visibilitychange', apply);
 })();
+;
+/* ############ new card design (courses + services) ############ */
+/* Adds category label, NEW/POPULAR badge, short description, chips and the bottom row to every card.
+   TO CHANGE A BADGE: edit BADGES below (the name must match the card title exactly),
+   or put data-badge="New" on the card in index.html. */
+(function () {
+    'use strict';
+    var BADGES = {
+        'Live 1:1 MIS Training (Sheets, AppSheet & Data Studio)': 'New',
+        'Python Programming': 'Popular',
+        'Custom FMS (Flow Management System)': 'Popular',
+        'CRM & Help Desk Management System': 'New'
+    };
+    var OFFLINE_ONLY = ['Rhino & Matrix Jewellery Designing'];
+    var SESSIONS = { 'Live 1:1 MIS Training (Sheets, AppSheet & Data Studio)': '24 sessions' };
+
+    /* category heading id -> [label, cover colour] */
+    var CATS = {
+        'cat-data-analytics-automation': ['Data & Automation', 'blue'],
+        'cat-software-database-web': ['Software & Web', 'navy'],
+        'cat-creative-design-vocational': ['Creative & Vocational', 'purple'],
+        'cat-computer-combo': ['Computer Combo', 'teal'],
+        'cat-core-enterprise-automation': ['Core Automation', 'blue teal'],
+        'cat-business-system-packages': ['Business Packages', 'teal blue'],
+        'cat-hr-operations-security': ['HR & Security', 'navy'],
+        'cat-digital-systems-web': ['Web Systems', 'blue navy'],
+        'cat-ca-accounting-finance': ['CA & Finance', 'navy blue teal'],
+        'cat-creative-production-media': ['Media Studio', 'purple'],
+        'cat-tatkal-travel-booking': ['Travel Booking', 'teal']
+    };
+
+    var ICONS = {
+        clock: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 3',
+        screen: 'M3 4h18v12H3zM8 20h8M12 16v4',
+        star: 'M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z',
+        shield: 'M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6zM8.500 12l2.500 2.500 4.500-5',
+        support: 'M4 14v-2a8 8 0 0 1 16 0v2M4 13h3v6H4zM17 13h3v6h-3z',
+        custom: 'M4 7h16M4 12h16M4 17h16M9 5v4M15 10v4M8 15v4',
+        arrow: 'M4 12h15M13 6l6 6-6 6',
+        wa: 'M3 21l1.600-4.700A9 9 0 1 1 8 19.500zM9 8c-1 4 3 8 7 7l.500-2-2.500-1-1 1c-1.500-.500-2.500-1.500-3-3l1-1L10 7z'
+    };
+
+    function icon(name) {
+        var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg'), p = document.createElementNS(ns, 'path');
+        s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+        p.setAttribute('d', ICONS[name]); s.appendChild(p);
+        return s;
+    }
+    function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
+
+    function category(card) {
+        var seg = card.closest('.segment-wrapper');
+        if (seg && seg.classList.contains('ca-seg')) return CATS['cat-ca-accounting-finance'];
+        var h = seg && seg.querySelector('.segment-heading');
+        if (h && CATS[h.id]) return CATS[h.id];
+        var agency = !!card.closest('.agency-column');
+        return [h ? h.textContent.trim() : (agency ? 'Service' : 'Course'), 'blue'];
+    }
+
+    function description(card) {
+        var key = card.getAttribute('data-course') || ((card.querySelector('[data-course]') || card).getAttribute('data-course'));
+        var course = key && typeof courses !== 'undefined' ? courses[key] : null;
+        var own = card.querySelector('.card-details');
+        return (course && course.description) || card.getAttribute('data-full') || (own ? own.textContent.trim() : '');
+    }
+
+    function enhance(card) {
+        if (card.classList.contains('uc')) return;
+        var titleEl = card.querySelector('.card-title'), text = card.querySelector('.card-text');
+        var cover = card.querySelector('.card-image-carousel');
+        if (!titleEl || !text || !cover) return;
+        var title = titleEl.textContent.trim(), agency = !!card.closest('.agency-column');
+        var cat = category(card), colours = cat[1].split(' ');
+        var index = Array.prototype.indexOf.call(card.parentNode.children, card);
+
+        card.classList.add('uc', 'uc-' + colours[index % colours.length]);
+        titleEl.title = title;
+        cover.appendChild(el('span', 'uc-cat', cat[0]));
+        var badge = card.getAttribute('data-badge') || BADGES[title];
+        if (badge) cover.appendChild(el('span', 'uc-badge', badge));
+
+        text.appendChild(el('p', 'uc-desc', description(card)));
+
+        var chips;
+        if (!agency) {
+            var offline = OFFLINE_ONLY.indexOf(title) > -1;
+            if (offline) card.setAttribute('data-mode', 'Offline');   // detail page shows the same
+            chips = [['clock', SESSIONS[title] || 'Flexible batches'], ['screen', offline ? 'Offline' : 'Online / Offline'], ['star', 'Certificate']];
+        } else if (cat[0] === 'Travel Booking') {
+            chips = [['clock', 'Tatkal & advance'], ['support', 'PNR & refund help']];
+        } else {
+            chips = [['shield', 'No advance payment'], ['support', 'Lifetime support'], ['custom', 'Custom-built']];
+        }
+        var row = el('div', 'uc-chips');
+        chips.forEach(function (c) { var s = el('span', 'uc-chip'); s.appendChild(icon(c[0])); s.appendChild(document.createTextNode(c[1])); row.appendChild(s); });
+        text.appendChild(row);
+
+        var foot = el('div', 'uc-foot'), more = el('span', 'uc-more', agency ? 'Get a quote' : 'View details');
+        more.appendChild(icon('arrow'));
+        var wa = el('button', 'uc-wa'); wa.type = 'button'; wa.setAttribute('aria-label', 'Ask about ' + title + ' on WhatsApp');
+        wa.setAttribute('data-title', title); wa.appendChild(icon('wa'));
+        foot.appendChild(more); foot.appendChild(wa);
+        card.appendChild(foot);
+    }
+
+    function run() { document.querySelectorAll('#services-hub .card, #academy-hub .card').forEach(enhance); }
+
+    /* WhatsApp button: open chat only, do not open the detail page. Works on cloned "you might like" cards too. */
+    document.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('.uc-wa');
+        if (!b) return;
+        e.preventDefault(); e.stopPropagation();
+        if (window.umaTrack) window.umaTrack('whatsapp_click', { link_text: 'card' });
+        var msg = 'Hi UMA Team, I\'m interested in "' + b.getAttribute('data-title') + '". Please share more details.';
+        window.open('https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(msg), '_blank', 'noopener');
+    }, true);
+    document.addEventListener('keydown', function (e) {   // Enter / Space on the button must not open the card
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.uc-wa')) e.stopPropagation();
+    }, true);
+
+    if (document.readyState === 'complete') run(); else document.addEventListener('DOMContentLoaded', run);
+    document.addEventListener('cms-rendered', run);   // courses/services added by staff
+})();
