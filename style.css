@@ -6732,10 +6732,9 @@ a.uf-link:hover { color: #fff; text-decoration: underline; text-underline-offset
 /* ==========================================================================
    NEW CARD DESIGN (courses + services) - added by addons.js as .card.uc
    ========================================================================== */
-#academy-hub, #services-hub { padding-left: max(20px, calc((100% - 1100px) / 2)); padding-right: max(20px, calc((100% - 1100px) / 2)); }
-#academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 24px; }
-@media (max-width: 900px) { #academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px; } }
-@media (max-width: 580px) { #academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+/* full width: as many cards per row as fit (4 on a laptop, 5 on a large monitor) */
+#academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)) !important; gap: 22px; }
+@media (max-width: 660px) { #academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 16px; } }
 
 .card.uc { padding: 0; border-radius: 16px; box-shadow: 0 6px 20px rgba(12, 35, 64, .09); text-align: left; --uc: #0073e6; }
 .card.uc::before { display: none; }
