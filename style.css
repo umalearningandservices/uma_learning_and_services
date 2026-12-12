@@ -11,6 +11,7 @@
 /* ---- utilities generated from former inline style="" attributes ---- */
 
 .u1{text-align:center!important;font-size:0.75rem!important;color:#9fb3c8!important;padding:8px 20px 0 20px!important;background:#0c2340!important;margin:0!important}
+
 .u2{background:#102a43!important;font-size:1rem!important;padding:25px 20px!important}
 .u3{background:#0073e6!important}
 .u4{font-size:2.4rem!important}
@@ -6728,3 +6729,42 @@ a.uf-link:hover { color: #fff; text-decoration: underline; text-underline-offset
     .btn.btn-agency::before,
     .why-card::before { animation: none !important; }
 }
+/* ==========================================================================
+   NEW CARD DESIGN (courses + services) - added by addons.js as .card.uc
+   ========================================================================== */
+#academy-hub, #services-hub { padding-left: max(20px, calc((100% - 1100px) / 2)); padding-right: max(20px, calc((100% - 1100px) / 2)); }
+#academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 24px; }
+@media (max-width: 900px) { #academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px; } }
+@media (max-width: 580px) { #academy-hub .items-grid, #services-hub .items-grid { grid-template-columns: minmax(0, 1fr) !important; } }
+
+.card.uc { padding: 0; border-radius: 16px; box-shadow: 0 6px 20px rgba(12, 35, 64, .09); text-align: left; --uc: #0073e6; }
+.card.uc::before { display: none; }
+.card.uc-blue   { --uc: #0073e6; --uc-bg: linear-gradient(160deg, #0073e6 0%, #0a2a54 100%); }
+.card.uc-navy   { --uc: #0c2340; --uc-bg: linear-gradient(160deg, #15395f 0%, #0c2340 100%); }
+.card.uc-purple { --uc: #5653c9; --uc-bg: linear-gradient(160deg, #5a58cc 0%, #1a2660 100%); }
+.card.uc-teal   { --uc: #0b8f8a; --uc-bg: linear-gradient(160deg, #0b908b 0%, #0b3a5a 100%); }
+
+.card.uc .card-image-carousel { height: auto; aspect-ratio: 8 / 5; flex: none; border: 0; background: var(--uc-bg); }
+.card.uc .card-image-carousel img { background: transparent !important; color: transparent; font-size: 0; }
+.card.uc .card-image-carousel img.img-coming-soon { visibility: hidden; }   /* no photo yet: show the colour cover */
+.card.uc .card-duration-badge { display: none; }
+.uc-cat, .uc-badge { position: absolute; top: 11px; z-index: 4; border-radius: 999px; padding: 5px 10px; font-size: .66rem; line-height: 1.3; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.uc-cat { left: 11px; background: rgba(255, 255, 255, .95); color: #0c2340; box-shadow: 0 4px 12px rgba(0, 0, 0, .18); }
+.uc-badge { right: 11px; color: #fff; background: linear-gradient(135deg, #0073e6, #0c2340); }
+
+.card.uc .card-text { padding: 16px 16px 0; flex: 1; }
+.card.uc .card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; padding: 0; margin: 0 0 9px; background: none; font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; font-weight: 700; line-height: 1.32; color: #0c2340; }
+.card.uc .card-title::before, .card.uc .card-title::after { display: none; }
+.card.uc .card-details { display: none; }   /* kept in the page for search and the detail view */
+.uc-desc { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 11px; font-size: .8rem; font-weight: 400; line-height: 1.5; color: #627d98; }
+.uc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.uc-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #e1ebf6; border-radius: 999px; background: #f4f8fd; font-size: .68rem; font-weight: 500; color: #243b53; }
+.uc svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.uc-chip svg { width: 11px; height: 11px; color: var(--uc); }
+.uc-foot { display: flex; align-items: center; justify-content: space-between; margin: 14px 16px 0; padding: 12px 0 14px; border-top: 1px dashed #dfe7f0; }
+.uc-more { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; font-weight: 800; color: var(--uc); }
+.uc-more svg { width: 13px; height: 13px; transition: transform .2s; }
+.card.uc:hover .uc-more svg { transform: translateX(4px); }
+.uc-wa { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border-radius: 50%; border: 1px solid #c9ecd4; background: #e6f7ec; color: #12934a; cursor: pointer; transition: background .2s, color .2s; }
+.uc-wa svg { width: 17px; height: 17px; }
+.uc-wa:hover { background: #12934a; color: #fff; }
