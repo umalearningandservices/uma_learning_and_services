@@ -810,6 +810,7 @@
         'cat-software-database-web': ['Software & Web', 'navy'],
         'cat-creative-design-vocational': ['Creative & Vocational', 'purple'],
         'cat-computer-combo': ['Computer Combo', 'teal'],
+        'cat-ai-automation': ['AI Automation', 'blue navy'],
         'cat-core-enterprise-automation': ['Core Automation', 'blue teal'],
         'cat-business-system-packages': ['Business Packages', 'teal blue'],
         'cat-hr-operations-security': ['HR & Security', 'navy'],
